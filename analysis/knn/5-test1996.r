@@ -62,8 +62,13 @@ stopifnot(
 )
 
 # prediction: 학습 데이터는 1994년만 사용 (1995 검증 데이터는 이웃으로 넣지 않음)
-test_score_basic <- knn_score(x_train, x_test_basic, y_train, final_k_basic)
-test_score_ext <- knn_score(x_train_ext, x_test_ext, y_train, final_k_ext)
+# 검증(2-tunek.r)과 똑같은 절차로 점수를 만든다:
+# 가장 큰 k(201)로 이웃을 찾은 뒤 앞에서부터 최종 k개만 사용
+test_nbrs_basic <- knn_neighbors(x_train, x_test_basic, y_train, max(k_grid))
+test_nbrs_ext <- knn_neighbors(x_train_ext, x_test_ext, y_train, max(k_grid))
+
+test_score_basic <- score_from_neighbors(test_nbrs_basic, y_train, final_k_basic)
+test_score_ext <- score_from_neighbors(test_nbrs_ext, y_train, final_k_ext)
 
 # eval with fixed thresholds
 test_cm_basic <- evaluate_knn(y_test, test_score_basic, threshold = final_basic_threshold)
@@ -140,14 +145,28 @@ legend("bottomright",
        col = c("gray40", "blue"), lty = 1)
 dev.off()
 
-# gain chart: 점수가 높은 청구부터 조사할 때 누적 적발 건수 (수업 T2 lift chart)
+# cumulative gains chart: 점수가 높은 청구부터 조사할 때 누적 적발 건수 (수업 T2 lift chart)
+# 같은 점수(동점) 청구들은 그 묶음의 평균 적발률만큼씩 쌓는다.
+# = 동점 안에서 무작위로 고른다고 볼 때의 기대값으로, Lift 표(lift_at)와 같은 동점 처리 방식이다.
 cumulative_tp <- function(actual, score) {
-  cumsum(actual[order(score, decreasing = TRUE)])
+  ord <- order(score, decreasing = TRUE)
+  sorted_actual <- actual[ord]
+  sorted_score <- score[ord]
+  cumsum(ave(sorted_actual, sorted_score))
 }
+
+# check: 그래프의 상위 10% 지점이 Lift 표와 같은 값인지 확인
+n_top10 <- round(length(y_test) * 0.10)
+stopifnot(
+  all.equal(cumulative_tp(y_test, test_score_ext)[n_top10] / n_top10 / mean(y_test),
+            unname(lift_at(y_test, test_score_ext, 0.10))),
+  all.equal(cumulative_tp(y_test, test_score_basic)[n_top10] / n_top10 / mean(y_test),
+            unname(lift_at(y_test, test_score_basic, 0.10)))
+)
 
 png(file = "results/figures/knn_gain_test.png", width = 600, height = 600)
 plot(c(0, cumulative_tp(y_test, test_score_ext)) ~ c(0, seq_along(y_test)),
-     xlab = "# cases", ylab = "Cumulative", main = "kNN Lift Chart (1996 test)",
+     xlab = "# cases", ylab = "Cumulative", main = "kNN Cumulative Gains Chart (1996 test)",
      type = "l", col = "blue")
 lines(c(0, cumulative_tp(y_test, test_score_basic)) ~ c(0, seq_along(y_test)),
       col = "gray40")

@@ -20,7 +20,8 @@ oversample <- function(train_x, train_y, seed = 99) {
 }
 
 # 어떤 사기 행이 몇 번 복제되는지는 무작위라 결과가 seed에 따라 달라질 수 있다.
-# 신경망 팀원처럼 seed 3개(99, 123, 2026)로 반복하고 평균으로 판단한다.
+# 신경망 팀원이 구조 튜닝에 쓴 seed 3개(99, 123, 2026)로 반복하고 평균으로 판단한다.
+# (신경망의 오버샘플링 비교는 seed 99 한 번이었다)
 os_seeds <- c(99, 123, 2026)
 
 tune_oversampling <- function(train_x, train_y, valid_x, valid_y, label) {
