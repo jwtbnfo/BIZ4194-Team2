@@ -1,5 +1,5 @@
 # fix model and thresholds
-# basic: size = 1, decay = 1, seed = 00, threshold = 0.09
+# basic: size = 1, decay = 1, seed = 99, threshold = 0.09
 # extended: size = 1, decay = 1, seed = 99, threshold = 0.11
 final_basic_model <- runs[[10]]$model
 final_basic_threshold <- 0.09

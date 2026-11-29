@@ -19,7 +19,7 @@ y_train_os <- y_train[oversampled_idx]
 
 table(y_train_os)
 
-# keep thresholds & structure the same
+# threshold 재탐색
 set.seed(99)
 
 nn_os <- nnet::nnet(

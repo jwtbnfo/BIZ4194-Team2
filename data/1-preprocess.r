@@ -1,5 +1,5 @@
 # Run from the repository root:
-# source("R/01_preprocess.R")
+# source("data/01_preprocess.R")
 # prepared <- preprocess_claims()
 # Or: Rscript R/01_preprocess.R data/raw/fraud_oracle.csv data/processed
 

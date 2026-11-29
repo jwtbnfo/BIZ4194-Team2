@@ -8,8 +8,8 @@ library(caret)
 
 
 # 1-1. 데이터 불러오기
-basic.train.df <- read.csv("basic_train_factor.csv", na.strings = "")
-basic.valid.df <- read.csv("basic_valid_factor.csv", na.strings = "")
+basic.train.df <- read.csv("src/processed/basic_train_factor.csv", na.strings = "")
+basic.valid.df <- read.csv("src/processed/basic_valid_factor.csv", na.strings = "")
 
 dim(basic.train.df)               # 6142 27
 dim(basic.valid.df)               # 5195 27
